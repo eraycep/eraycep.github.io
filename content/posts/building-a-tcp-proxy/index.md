@@ -145,6 +145,71 @@ The data may still be waiting to be read by the proxy, forwarded to the backend 
 
 This distinction becomes particularly interesting when we start considering latency, buffering and connection failures.
 
+## A small experiment: seeing the two connections
+
+We can see these connections on Linux with `ss`, a tool that shows sockets.
+
+Open a terminal in the `l4proxy` project directory and start the echo backend:
+
+```sh
+go run ./cmd/backend -listen 127.0.0.1:9001
+```
+
+In a second terminal, also in the project directory, start the proxy:
+
+```sh
+go run ./cmd/proxy -listen 127.0.0.1:8080 -backends 127.0.0.1:9001
+```
+
+Both programs use `127.0.0.1`, which keeps this experiment on our own machine.
+
+In a third terminal, connect to the proxy with `nc` (netcat):
+
+```sh
+nc 127.0.0.1 8080
+```
+
+The backend sends a greeting through the proxy:
+
+```text
+backend 127.0.0.1:9001
+```
+
+Type a short message and press Enter. The backend sends the same message back. Leave this client connected.
+
+In a fourth terminal, inspect the TCP sockets:
+
+```sh
+ss -tnp
+```
+
+Here, `-t` selects TCP sockets, `-n` shows addresses and ports as numbers, and `-p` shows the processes using them. To show only connections involving our two service ports, use:
+
+```sh
+ss -tnp '( sport = :8080 or dport = :8080 or sport = :9001 or dport = :9001 )'
+```
+
+Here is the output from my run, with the process column removed to keep it short:
+
+```text
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      0      127.0.0.1:60050     127.0.0.1:8080
+ESTAB 0      0      127.0.0.1:34342     127.0.0.1:9001
+ESTAB 0      0      127.0.0.1:8080      127.0.0.1:60050
+ESTAB 0      0      127.0.0.1:9001      127.0.0.1:34342
+```
+
+`ESTAB` means the connection is established. The local address belongs to the socket on that row. The peer address is the other end.
+
+There are four rows because all three programs run on the same machine, so we can see both ends of each connection:
+
+- Port `60050` connects to port `8080`. These two rows belong to the client and the proxy.
+- Port `34342` connects to port `9001`. These two rows belong to the proxy and the backend.
+
+The operating system chose ports `60050` and `34342` for the outgoing connections. Your numbers will likely be different. In the process column, the proxy owns the socket at local port `8080` and the socket at local port `34342`.
+
+We can now see the two separate TCP connections, with the proxy holding one end of each. Press Ctrl+C in the client, proxy, and backend terminals when finished.
+
 ## Data moves in both directions
 
 Once both connections are established, the proxy needs to forward data in two directions:
