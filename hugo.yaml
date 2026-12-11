@@ -1,0 +1,69 @@
+baseURL: "https://eraycep.github.io/"
+languageCode: "en-us"
+title: "Eray Çepni"
+theme: PaperMod
+
+enableRobotsTXT: true
+
+params:
+  author: "Eray Çepni"
+  description: "Linux, networking and systems engineering."
+  defaultTheme: auto
+
+  ShowReadingTime: true
+  ShowShareButtons: true
+  ShowCodeCopyButtons: true
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowToc: true
+  ShowWordCount: false
+
+  homeInfoParams:
+    Title: "Eray Çepni"
+    Content: >
+      Linux kernel developer interested in networking,
+      performance engineering and systems programming.
+
+      Writing about software internals and building
+      open-source networking tools.
+
+  socialIcons:
+    - name: github
+      url: "https://github.com/eraycep"
+
+    - name: rss
+      url: "/index.xml"
+
+menu:
+  main:
+    - name: Posts
+      url: /posts/
+      weight: 10
+
+    - name: Projects
+      url: /projects/
+      weight: 20
+
+    - name: About
+      url: /about/
+      weight: 30
+
+    - name: Tags
+      url: /tags/
+      weight: 40
+
+    - name: Search
+      url: /search/
+      weight: 50
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
+
+markup:
+  highlight:
+    noClasses: true
+    lineNos: false
+    style: monokai
